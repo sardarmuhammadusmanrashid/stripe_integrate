@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+    <div style="margin-top:80px;margin-left: 30px;">
+        <h2>Image Rank Page{{request.user}}</h2>
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show text-center" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+
+<div class="modal fade" id="startproductusingstripe" aria-hidden="true" aria-labelledby="startproductusingstripeLabel" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="startproductusingstripeLabel">Subscripe product</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="post" action="">
+         <div class="modal-body">
+        {% csrf_token %}
+
+        <input type="submit"  value="Subscribe"/>
+    </div>
+</form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="exampleModalToggle" aria-hidden="true" aria-labelledby="exampleModalToggleLabel" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalToggleLabel">Add product</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+     <form method="post">
+        {% csrf_token %}
+        <div ><input type="text" class="input" name="product_name" placeholder="enter product name"></div>
+        <div><input type="text" class="input" name="image_url" placeholder="enter image URL"></div>
+    </div>
+    <div class="modal-footer">
+        <input type="submit"  value="Add"/>
+    </div>
+</form>
+    </div>
+  </div>
+</div>
+
+<a class="btn btn-secondary" data-bs-toggle="modal" href="#exampleModalToggle" role="button">Add product</a>
+
+    </div>
+    <div style="margin-top:120px;margin-left: 50px;">
+        
+            
+<table class="table">
+  <thead>
+    <tr>
+      <th scope="col">Product_name</th>
+      <th scope="col">Image URL</th>
+      <th scope="col">User</th>
+      <th scope="col">Status</th>
+      <th scope="col">Delete</th>
+      <th scope="col">Subscription</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for image in images %}
+    <tr>
+      <td>{{image.product_name}}</td>
+      <td>{{image.image_url}}</td>
+      <td>{{image.users}}</td>
+        <td>{{image.status}}</td>
+        <td><a href="#" class="btn btn-danger">Delete</a></td>
+        {% if image.status %}
+        <td ><a href="#" class="btn btn-success" >Subscribe</a></td>
+        {% else %}
+        <td><a href="#startproductusingstripe" class="btn btn-primary" data-image-id="{{image.id}}" data-bs-toggle="modal">Subscribe</a></td>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var modal = document.getElementById('startproductusingstripe');
+            modal.addEventListener('show.bs.modal', function(event) {
+                var button = event.relatedTarget;
+                var imageId = button.getAttribute('data-image-id');
+                var form = modal.querySelector('form');
+                form.action = '/api/start_product/' + imageId;
+            });
+        });
+        </script>
+        {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+    </div>
+{% endblock %}
